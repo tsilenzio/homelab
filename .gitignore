@@ -1,0 +1,16 @@
+# Terraform
+*.tfstate
+*.tfstate.backup
+.terraform/
+*.tfvars
+!*.tfvars.example
+.terraform.lock.hcl
+
+# Secrets, credentials, env files
+.env
+.env.*
+*.pem
+*.key
+
+# OS junk
+.DS_Store
