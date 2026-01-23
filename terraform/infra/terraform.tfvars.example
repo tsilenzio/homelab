@@ -1,0 +1,8 @@
+proxmox_host      = "x.x.x.x"
+proxmox_api_token = "terraform@pve!terraform-token=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+
+public = {
+  caddy   = "x.x.x.x"
+  amp     = "x.x.x.x"
+  gateway = "x.x.x.x"
+}

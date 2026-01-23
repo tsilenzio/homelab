@@ -62,4 +62,4 @@ services/        Per service upgrade.yaml files used by the upgrade orchestrator
 | 130 | dokploy | App deployment platform |
 | 131 | amp | Game servers (public) |
 
-All containers run Debian 13 (Trixie). Persistent state lives on per service ZFS datasets, not inside container rootfs. Containers are fully disposable.
+All containers run Debian 13 (Trixie). Persistent state lives on per service ZFS datasets, not inside container rootfs.

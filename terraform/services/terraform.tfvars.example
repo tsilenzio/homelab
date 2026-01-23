@@ -1,0 +1,11 @@
+adguard = {
+  url      = "http://x.x.x.x:3000"
+  username = "admin"
+}
+adguard_password = ""
+
+infisical = {
+  url       = "http://x.x.x.x"
+  client_id = ""
+}
+infisical_client_secret = ""
