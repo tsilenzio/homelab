@@ -20,9 +20,7 @@ locals {
 resource "zfs_filesystem" "lxc_state" {
   name = local.dataset_base
 
-  mountpoint {
-    path = local.host_mount_base
-  }
+  mountpoint = local.host_mount_base
 
   property {
     name  = "compression"
@@ -56,9 +54,7 @@ resource "zfs_filesystem" "dataset" {
   for_each = local.all_dataset_keys
   name     = "${zfs_filesystem.service_parent[split("/", each.key)[0]].name}/${split("/", each.key)[1]}"
 
-  mountpoint {
-    path = "${local.host_mount_base}/${each.key}"
-  }
+  mountpoint = "${local.host_mount_base}/${each.key}"
 
   dynamic "property" {
     for_each = try(local.dataset_properties[each.key], {})

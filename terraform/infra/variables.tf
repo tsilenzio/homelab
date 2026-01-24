@@ -3,7 +3,7 @@ variable "proxmox_host" {
   type = string
 }
 
-variable "proxmox_api_token" {
+variable "proxmox_password" {
   type      = string
   sensitive = true
 }

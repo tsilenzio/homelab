@@ -4,7 +4,6 @@
 .terraform/
 *.tfvars
 !*.tfvars.example
-.terraform.lock.hcl
 
 # Secrets, credentials, env files
 .env

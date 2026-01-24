@@ -15,9 +15,10 @@ terraform {
 }
 
 provider "proxmox" {
-  endpoint  = "https://${var.proxmox_host}:8006"
-  api_token = var.proxmox_api_token
-  insecure  = true # self-signed cert
+  endpoint = "https://${var.proxmox_host}:8006"
+  username = "root@pam"
+  password = var.proxmox_password
+  insecure = true # self-signed cert
 
   ssh {
     agent    = true

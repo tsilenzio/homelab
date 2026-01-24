@@ -8,6 +8,6 @@ output "container_ips" {
 output "dataset_paths" {
   description = "Host mount paths for each dataset"
   value = {
-    for key, ds in zfs_filesystem.dataset : key => ds.mountpoint[0].path
+    for key, ds in zfs_filesystem.dataset : key => ds.mountpoint
   }
 }

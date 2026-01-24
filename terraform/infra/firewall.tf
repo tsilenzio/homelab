@@ -56,13 +56,8 @@ resource "proxmox_virtual_environment_firewall_rules" "datacenter" {
 }
 
 # Host level: protect the Proxmox node itself.
-# Default DROP, only allow management access from internal + Tailscale.
-
-resource "proxmox_virtual_environment_firewall_options" "host" {
-  node_name    = var.proxmox_node
-  enabled      = true
-  input_policy = "DROP"
-}
+# Input policy set to DROP manually via Proxmox UI/API since the provider
+# requires container_id or vm_id for firewall_options (no host-level support).
 
 resource "proxmox_virtual_environment_firewall_rules" "host" {
   node_name  = var.proxmox_node

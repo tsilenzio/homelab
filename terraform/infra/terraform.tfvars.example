@@ -1,5 +1,5 @@
-proxmox_host      = "x.x.x.x"
-proxmox_api_token = "terraform@pve!terraform-token=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+proxmox_host     = "x.x.x.x"
+proxmox_password = ""
 
 public = {
   caddy   = "x.x.x.x"
