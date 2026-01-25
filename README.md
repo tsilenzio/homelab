@@ -8,6 +8,7 @@ Everything lives in LXC containers provisioned by Terraform. Secrets are managed
 
 ```
 terraform/       Proxmox LXC definitions, ZFS datasets, firewall rules
+pyinfra/         Service provisioning and configuration (pyinfra deploys)
 configs/         Service configs (Caddyfile, etc.) that get bind mounted into containers
 scripts/         Operational scripts (LXC upgrades, IRQ affinity, etc.)
 services/        Per service upgrade.yaml files used by the upgrade orchestrator
@@ -19,6 +20,7 @@ services/        Per service upgrade.yaml files used by the upgrade orchestrator
 |---|---|
 | Hypervisor | Proxmox VE 9.1 |
 | IaC | Terraform (bpg/proxmox provider) |
+| Config mgmt | pyinfra |
 | Secrets | Infisical (self hosted) |
 | Reverse proxy | Caddy |
 | DNS / ad blocking | AdGuard Home |

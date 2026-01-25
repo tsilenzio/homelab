@@ -31,7 +31,7 @@ locals {
         { bridge = local.bridges.internal },
       ]
       mounts = {
-        "infisical/config" = { path = "/opt/infisical/config" },
+        "infisical/config" = { path = "/etc/infisical" },
       }
     }
 

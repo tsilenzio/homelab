@@ -5,6 +5,10 @@
 *.tfvars
 !*.tfvars.example
 
+# Python
+pyinfra/.venv/
+__pycache__/
+
 # Secrets, credentials, env files
 .env
 .env.*
