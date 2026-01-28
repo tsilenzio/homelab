@@ -1,0 +1,13 @@
+# PostgreSQL client authentication
+# Only the infisical app container can connect over the network.
+# Local connections use peer auth (unix socket, no password needed).
+
+# Local connections
+local   all             postgres                                peer
+local   all             all                                     peer
+
+# Infisical app container
+host    infisical       infisical       {{ infisical_app_ip }}/32       scram-sha-256
+
+# Reject everything else
+host    all             all             0.0.0.0/0               reject
