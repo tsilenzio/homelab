@@ -1,0 +1,12 @@
+[Unit]
+Description=vmagent
+After=victoriametrics.service
+
+[Service]
+ExecStart=/usr/local/bin/vmagent-prod \
+  -promscrape.config=/var/lib/vmagent/scrape.yml \
+  -remoteWrite.url=http://localhost:8428/api/v1/write
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

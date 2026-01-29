@@ -1,0 +1,11 @@
+[Unit]
+Description=Loki
+After=network.target
+
+[Service]
+ExecStart=/usr/local/bin/loki \
+  -config.file=/var/lib/loki/loki.yml
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

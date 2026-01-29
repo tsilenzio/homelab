@@ -1,0 +1,12 @@
+[Unit]
+Description=Alertmanager
+After=network.target
+
+[Service]
+ExecStart=/usr/local/bin/alertmanager \
+  --config.file=/var/lib/alertmanager/alertmanager.yml \
+  --storage.path=/var/lib/alertmanager/data
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,11 @@
+route:
+  receiver: ntfy
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+
+receivers:
+  - name: ntfy
+    webhook_configs:
+      - url: http://10.0.1.123/alerts
+        send_resolved: true

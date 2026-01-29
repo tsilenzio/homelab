@@ -1,3 +1,5 @@
+from io import StringIO
+
 from pyinfra.api.deploy import deploy
 from pyinfra.operations import apt, files, server, systemd
 
@@ -20,15 +22,14 @@ def add_apt_repo(name, url, key_url, suite, component):
     )
 
     files.put(
-        src=None,
-        dest=sources,
-        content=(
+        src=StringIO(
             f"Types: deb\n"
             f"URIs: {url}\n"
             f"Suites: {suite}\n"
             f"Components: {component}\n"
             f"Signed-By: {keyring}\n"
         ),
+        dest=sources,
     )
 
     apt.update(cache_time=0)
@@ -46,8 +47,7 @@ def install_binary(url, dest, mode="0755"):
 @deploy("Create systemd unit")
 def create_systemd_unit(name, content):
     files.put(
-        src=None,
+        src=StringIO(content),
         dest=f"/etc/systemd/system/{name}",
-        content=content,
     )
     systemd.daemon_reload()

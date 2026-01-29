@@ -1,0 +1,14 @@
+[Unit]
+Description=AdGuard Home
+After=network.target
+
+[Service]
+ExecStart=/opt/AdGuardHome/AdGuardHome \
+  --host 0.0.0.0 \
+  --config /opt/AdGuardHome/conf/AdGuardHome.yaml \
+  --work-dir /opt/AdGuardHome/work \
+  --no-check-update
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

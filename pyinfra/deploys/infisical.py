@@ -23,7 +23,6 @@ DB_USER = "infisical"
 
 base_packages()
 
-# Redis (colocated, localhost only)
 apt.packages(
     name="Install Redis",
     packages=["redis-server"],
@@ -36,7 +35,6 @@ systemd.service(
     enabled=True,
 )
 
-# infisical-core from official apt repo
 server.shell(
     name="Add infisical-core apt repo",
     commands=[
@@ -55,7 +53,6 @@ apt.packages(
     packages=["infisical-core"],
 )
 
-# Generate bootstrap secrets
 db_password = get_or_generate("infisical_db_password")
 encryption_key = get_or_generate("infisical_encryption_key", generator="hex16")
 auth_secret = get_or_generate("infisical_auth_secret", generator="base64")
