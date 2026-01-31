@@ -65,3 +65,85 @@ services/        Per service upgrade.yaml files used by the upgrade orchestrator
 | 131 | amp | Game servers (public) |
 
 All containers run Debian 13 (Trixie). Persistent state lives on per service ZFS datasets, not inside container rootfs.
+
+## Setup
+
+### Prerequisites
+
+- A Proxmox VE 9.x host with ZFS, network bridges (`vmbr0` internal, `vmbr1` public), and SSH access from your workstation
+- [Terraform](https://developer.hashicorp.com/terraform/install) >= 1.5
+- [uv](https://github.com/astral-sh/uv) for the pyinfra Python project
+- SSH agent running with the key that's authorized on the Proxmox host
+
+### Phase 1: Provision infrastructure (Terraform)
+
+Creates 12 LXC containers, ZFS datasets, firewall rules, and pushes your SSH key into each container so pyinfra can connect.
+
+```sh
+cd terraform/infra
+cp terraform.tfvars.example terraform.tfvars
+# Fill in proxmox_host, proxmox_password, public IPs
+terraform init
+terraform apply
+```
+
+`terraform.tfvars` is gitignored. It holds the Proxmox root password and your public IP block. Do not commit this file.
+
+### Phase 2: Provision services (pyinfra)
+
+Installs and configures each service inside its container. Run by tier in order. Within a tier, services can be run in any order unless noted.
+
+```sh
+cd pyinfra
+uv sync
+```
+
+Run everything at once:
+
+```sh
+uv run python provision.py
+```
+
+Or run tier-by-tier:
+
+**Tier 0** (common to every container):
+
+```sh
+uv run pyinfra inventories/homelab.py deploys/node_exporter.py
+```
+
+**Tier 1** (foundation, sequential, db before app):
+
+```sh
+uv run pyinfra inventories/homelab.py deploys/infisical_db.py --limit 10.0.1.100
+uv run pyinfra inventories/homelab.py deploys/infisical.py    --limit 10.0.1.101
+```
+
+After this, open `http://10.0.1.101:8080` in a browser and complete Infisical's first-run wizard.
+
+**Tier 2** (core infrastructure):
+
+```sh
+uv run pyinfra inventories/homelab.py deploys/adguard.py          --limit 10.0.1.110
+uv run pyinfra inventories/homelab.py deploys/tailscale.py        --limit 10.0.1.111
+uv run pyinfra inventories/homelab.py deploys/victoriametrics.py  --limit 10.0.1.112
+uv run pyinfra inventories/homelab.py deploys/grafana.py          --limit 10.0.1.113
+```
+
+### Manual steps
+
+A few services need interactive setup that can't be automated.
+
+- **AdGuard Home first-run**: visit `http://10.0.1.110:3000`, set admin credentials, configure listen interfaces. Don't activate on the router yet.
+- **Tailscale auth + subnet route**:
+  ```sh
+  ssh root@10.0.1.111 "tailscale up --advertise-routes=10.0.0.0/16 --accept-routes"
+  ```
+  Open the URL it prints to authenticate the node, then approve the `10.0.0.0/16` subnet route in the [Tailscale admin console](https://login.tailscale.com/admin/machines).
+- **Grafana first login**: visit `http://10.0.1.113:3000`, log in as `admin` / `admin`, change the password. VictoriaMetrics and Loki datasources are pre-provisioned.
+
+### Notes
+
+- Container UIDs are remapped (container root = host UID 100000) on unprivileged LXCs. Mount point ownership is fixed automatically by Terraform after container creation.
+- Tailscale needs `/dev/net/tun` passthrough on the container, which Terraform handles via `tailscale_tun.tf`.
+- The Proxmox API token approach was attempted but bind mounts require `root@pam` direct authentication. The provider uses username/password instead.
