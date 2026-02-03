@@ -1,0 +1,8 @@
+[Unit]
+Description=Watch Caddyfile for changes
+
+[Path]
+PathChanged=/etc/caddy/Caddyfile
+
+[Install]
+WantedBy=multi-user.target

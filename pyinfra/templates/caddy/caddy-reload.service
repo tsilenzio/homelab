@@ -1,0 +1,6 @@
+[Unit]
+Description=Reload Caddy when Caddyfile changes
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl reload caddy.service
