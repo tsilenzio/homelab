@@ -11,6 +11,11 @@ terraform {
       source  = "MathiasPius/zfs"
       version = "~> 0.6"
     }
+
+    local = {
+      source  = "hashicorp/local"
+      version = "~> 2.5"
+    }
   }
 }
 

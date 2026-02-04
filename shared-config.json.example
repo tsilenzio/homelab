@@ -1,0 +1,8 @@
+{
+  "public": {
+    "amp": "x.x.x.x",
+    "caddy": "x.x.x.x",
+    "gateway": "x.x.x.x"
+  },
+  "proxmox_host": "x.x.x.x"
+}
