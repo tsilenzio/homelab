@@ -1,0 +1,67 @@
+APP_NAME = Forgejo
+RUN_USER = git
+RUN_MODE = prod
+WORK_PATH = /data/gitea
+
+[server]
+PROTOCOL         = http
+HTTP_ADDR        = 0.0.0.0
+HTTP_PORT        = 3000
+ROOT_URL         = http://10.0.1.121:3000/
+DOMAIN           = 10.0.1.121
+SSH_DOMAIN       = 10.0.1.121
+START_SSH_SERVER = false
+DISABLE_SSH      = false
+SSH_PORT         = 22
+LFS_START_SERVER = true
+APP_DATA_PATH    = /data/gitea
+
+[database]
+DB_TYPE  = postgres
+HOST     = 127.0.0.1:5432
+NAME     = forgejo
+USER     = forgejo
+PASSWD   = {{ db_password }}
+SSL_MODE = disable
+
+[repository]
+ROOT = /data/gitea/repositories
+
+[security]
+INSTALL_LOCK = true
+SECRET_KEY   = {{ secret_key }}
+
+[oauth2]
+JWT_SECRET = {{ jwt_secret }}
+
+[service]
+DISABLE_REGISTRATION              = true
+REQUIRE_SIGNIN_VIEW               = false
+REGISTER_EMAIL_CONFIRM            = false
+ENABLE_NOTIFY_MAIL                = false
+ALLOW_ONLY_EXTERNAL_REGISTRATION  = false
+ENABLE_CAPTCHA                    = false
+DEFAULT_KEEP_EMAIL_PRIVATE        = true
+DEFAULT_ALLOW_CREATE_ORGANIZATION = true
+DEFAULT_ENABLE_TIMETRACKING       = true
+
+[log]
+MODE      = console
+LEVEL     = info
+ROOT_PATH = /data/gitea/log
+
+[session]
+PROVIDER = file
+
+[picture]
+DISABLE_GRAVATAR = false
+
+[attachment]
+ENABLED = true
+PATH    = /data/gitea/attachments
+
+[lfs]
+PATH = /data/gitea/lfs
+
+[mailer]
+ENABLED = false

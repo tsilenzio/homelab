@@ -1,0 +1,15 @@
+[Unit]
+Description=Forgejo
+After=network.target
+
+[Service]
+Type=simple
+User=git
+Group=git
+WorkingDirectory=/data/gitea
+ExecStart=/usr/local/bin/forgejo web --config /etc/gitea/app.ini
+Restart=on-failure
+Environment=USER=git HOME=/data/gitea GITEA_WORK_DIR=/data/gitea
+
+[Install]
+WantedBy=multi-user.target

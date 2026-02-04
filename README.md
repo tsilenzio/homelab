@@ -59,10 +59,12 @@ services/        Per service upgrade.yaml files used by the upgrade orchestrator
 | 113 | grafana | Dashboards + log aggregation |
 | 120 | caddy | Reverse proxy (public) |
 | 121 | forgejo | Private git server |
-| 122 | github-runner | Self hosted CI |
-| 123 | ntfy | Push notifications |
-| 130 | dokploy | App deployment platform |
-| 131 | amp | Game servers (public) |
+| 122 | ntfy | Push notifications |
+| 123 | woodpecker | Self hosted CI for private repos |
+| 124 | github-runner | Self hosted CI for public GitHub repos |
+| 125 | forgejo-runner | Forgejo Actions runner for private repos |
+| 130 | amp | Game servers (public) |
+| 131 | dokploy | App deployment platform |
 
 All containers run Debian 13 (Trixie). Persistent state lives on per service ZFS datasets, not inside container rootfs.
 

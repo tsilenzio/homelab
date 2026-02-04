@@ -9,10 +9,12 @@ CONTAINERS = {
     "grafana":         (113, "core"),
     "caddy":           (120, "services"),
     "forgejo":         (121, "services"),
-    "github-runner":   (122, "services"),
-    "ntfy":            (123, "services"),
-    "dokploy":         (130, "applications"),
-    "amp":             (131, "applications"),
+    "ntfy":            (122, "services"),
+    "woodpecker":      (123, "services"),
+    "github-runner":   (124, "services"),
+    "forgejo-runner":  (125, "services"),
+    "amp":             (130, "applications"),
+    "dokploy":         (131, "applications"),
 }
 
 

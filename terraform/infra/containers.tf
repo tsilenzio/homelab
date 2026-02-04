@@ -123,7 +123,7 @@ locals {
     forgejo = {
       ctid    = 121
       cores   = 2
-      memory  = 1024
+      memory  = 2048
       disk_gb = 16
 
       tags = ["services"]
@@ -136,8 +136,40 @@ locals {
       }
     }
 
-    github-runner = {
+    ntfy = {
       ctid    = 122
+      cores   = 1
+      memory  = 128
+      disk_gb = 2
+
+      tags = ["services"]
+      networks = [
+        { bridge = local.bridges.internal },
+      ]
+      mounts = {
+        "ntfy/data" = { path = "/var/lib/ntfy" },
+      }
+    }
+
+    woodpecker = {
+      ctid       = 123
+      cores      = 2
+      memory     = 2048
+      disk_gb    = 16
+      privileged = true
+      keyctl     = true
+
+      tags = ["services"]
+      networks = [
+        { bridge = local.bridges.internal },
+      ]
+      mounts = {
+        "woodpecker/data" = { path = "/var/lib/woodpecker" },
+      }
+    }
+
+    github-runner = {
+      ctid    = 124
       cores   = 4
       memory  = 4096
       disk_gb = 32
@@ -152,41 +184,27 @@ locals {
       }
     }
 
-    ntfy = {
-      ctid    = 123
-      cores   = 1
-      memory  = 128
-      disk_gb = 2
+    forgejo-runner = {
+      ctid       = 125
+      cores      = 2
+      memory     = 2048
+      disk_gb    = 16
+      privileged = true
+      keyctl     = true
 
       tags = ["services"]
       networks = [
         { bridge = local.bridges.internal },
       ]
       mounts = {
-        "ntfy/data" = { path = "/var/lib/ntfy" },
+        "forgejo-runner/data" = { path = "/var/lib/forgejo-runner" },
       }
     }
 
     # Applications
 
-    dokploy = {
-      ctid       = 130
-      cores      = 4
-      memory     = 65536
-      disk_gb    = 32
-      privileged = true
-      keyctl     = true
-      tags       = ["applications"]
-      networks = [
-        { bridge = local.bridges.internal },
-      ]
-      mounts = {
-        "dokploy/volumes" = { path = "/opt/storage" },
-      }
-    }
-
     amp = {
-      ctid    = 131
+      ctid    = 130
       cores   = 8
       memory  = 65536
       disk_gb = 64
@@ -198,6 +216,22 @@ locals {
       ]
       mounts = {
         "amp/data" = { path = "/opt/amp" },
+      }
+    }
+
+    dokploy = {
+      ctid       = 131
+      cores      = 4
+      memory     = 65536
+      disk_gb    = 32
+      privileged = true
+      keyctl     = true
+      tags       = ["applications"]
+      networks = [
+        { bridge = local.bridges.internal },
+      ]
+      mounts = {
+        "dokploy/volumes" = { path = "/opt/storage" },
       }
     }
   }

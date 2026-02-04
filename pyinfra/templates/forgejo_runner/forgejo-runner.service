@@ -1,0 +1,15 @@
+[Unit]
+Description=Forgejo Runner
+After=docker.service network.target
+Requires=docker.service
+
+[Service]
+User=runner
+Group=runner
+WorkingDirectory=/var/lib/forgejo-runner
+ExecStart=/usr/local/bin/forgejo-runner daemon --config /var/lib/forgejo-runner/config.yml
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

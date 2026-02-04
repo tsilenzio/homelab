@@ -6,7 +6,7 @@ from pathlib import Path
 SECRETS_FILE = Path(__file__).parent.parent / "secrets" / "homelab.json"
 
 
-def _load():
+def load():
     if SECRETS_FILE.exists():
         return json.loads(SECRETS_FILE.read_text())
     return {}
@@ -25,7 +25,7 @@ def get_or_generate(key, generator="token"):
       "hex16":  16-byte hex string (Infisical ENCRYPTION_KEY)
       "base64": 32-byte base64 string (Infisical AUTH_SECRET)
     """
-    data = _load()
+    data = load()
     if key in data:
         return data[key]
 

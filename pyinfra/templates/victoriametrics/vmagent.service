@@ -5,6 +5,7 @@ After=victoriametrics.service
 [Service]
 ExecStart=/usr/local/bin/vmagent-prod \
   -promscrape.config=/var/lib/vmagent/scrape.yml \
+  -promscrape.configCheckInterval=30s \
   -remoteWrite.url=http://localhost:8428/api/v1/write
 Restart=on-failure
 
