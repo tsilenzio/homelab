@@ -4,7 +4,8 @@ from pathlib import Path
 from pyinfra.operations import files, server, systemd
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from tasks.common import base_packages
+from tasks.common import base_packages, public_routing
+from tasks.config import load_shared_config
 
 SERVICE_META = {
     "service": "caddy",
@@ -18,7 +19,14 @@ CADDY_VERSION = "2.11.2"
 CADDY_URL = f"https://github.com/caddyserver/caddy/releases/download/v{CADDY_VERSION}/caddy_{CADDY_VERSION}_linux_amd64.tar.gz"
 TEMPLATES = Path(__file__).parent.parent / "templates" / "caddy"
 
+shared = load_shared_config()
+
 base_packages()
+
+public_routing(
+    public_ip=shared["public"]["caddy"],
+    gateway=shared["public"]["gateway"],
+)
 
 server.shell(
     name="Install Caddy",

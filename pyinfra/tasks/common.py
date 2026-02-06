@@ -1,4 +1,5 @@
 from io import StringIO
+from pathlib import Path
 
 from pyinfra.api.deploy import deploy
 from pyinfra.operations import apt, files, server, systemd
@@ -51,3 +52,22 @@ def create_systemd_unit(name, content):
         dest=f"/etc/systemd/system/{name}",
     )
     systemd.daemon_reload()
+
+
+@deploy("Configure public interface routing")
+def public_routing(public_ip, gateway, interface="eth1", table=100):
+    files.template(
+        src=str(Path(__file__).parent.parent / "templates" / "public_routing" / "public-routing.service.j2"),
+        dest="/etc/systemd/system/public-routing.service",
+        public_ip=public_ip,
+        gateway=gateway,
+        interface=interface,
+        table=table,
+    )
+    systemd.daemon_reload()
+    systemd.service(
+        service="public-routing",
+        running=True,
+        enabled=True,
+        restarted=True,
+    )

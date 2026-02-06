@@ -1,0 +1,16 @@
+[Unit]
+Description=Policy-based routing for public (vmbr1) interface
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStartPre=/bin/sh -c 'for i in $(seq 1 30); do /sbin/ip -4 addr show {{ interface }} | grep -q "inet " && exit 0; sleep 0.5; done; exit 1'
+ExecStart=/bin/sh -c '/sbin/ip route replace default via {{ gateway }} dev {{ interface }} table {{ table }}'
+ExecStart=/bin/sh -c '/sbin/ip rule add from {{ public_ip }} lookup {{ table }} 2>/dev/null || true'
+ExecStop=/bin/sh -c '/sbin/ip rule del from {{ public_ip }} lookup {{ table }} 2>/dev/null || true'
+ExecStop=/bin/sh -c '/sbin/ip route flush table {{ table }} 2>/dev/null || true'
+
+[Install]
+WantedBy=multi-user.target
