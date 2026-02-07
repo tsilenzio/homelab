@@ -1,0 +1,14 @@
+[Unit]
+Description=Gracefully stop AMP game instances before shutdown
+After=amp-ADS01.service
+Wants=amp-ADS01.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/true
+ExecStop=/bin/su -l amp -c '/usr/bin/ampinstmgr --StopAllInstances'
+TimeoutStopSec=120
+
+[Install]
+WantedBy=multi-user.target

@@ -204,10 +204,12 @@ locals {
     # Applications
 
     amp = {
-      ctid    = 130
-      cores   = 8
-      memory  = 65536
-      disk_gb = 64
+      ctid       = 130
+      cores      = 8
+      memory     = 65536
+      disk_gb    = 64
+      privileged = true
+      keyctl     = true
 
       tags = ["applications"]
       networks = [
