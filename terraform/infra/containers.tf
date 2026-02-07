@@ -133,6 +133,7 @@ locals {
       mounts = {
         "forgejo/data"   = { path = "/data/gitea" },
         "forgejo/config" = { path = "/etc/gitea" },
+        "forgejo/db"     = { path = "/var/lib/postgresql" },
       }
     }
 

@@ -37,6 +37,16 @@ server.shell(
     ],
 )
 
+# /var/lib/postgresql is a bind mount that may be empty on first boot.
+# postgresql-common only auto-creates the cluster during initial package
+# install, so we have to create it manually if missing.
+server.shell(
+    name="Initialize Postgres cluster if missing",
+    commands=[
+        f"test -d /var/lib/postgresql/{PG_VERSION}/main || pg_createcluster {PG_VERSION} main",
+    ],
+)
+
 files.put(
     name="Postgres tuning",
     src=StringIO("shared_buffers = 256MB\n"),

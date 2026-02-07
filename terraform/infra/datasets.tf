@@ -3,6 +3,7 @@ locals {
   # inherits defaults from the parent (128K recordsize, lz4, standard sync).
   dataset_properties = {
     "infisical-db/data"  = { recordsize = "8K", primarycache = "metadata" }
+    "forgejo/db"         = { recordsize = "8K", primarycache = "metadata" }
     "amp/data"           = { sync = "disabled" }
     "github-runner/home" = { sync = "disabled" }
   }
