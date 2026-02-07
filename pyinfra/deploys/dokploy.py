@@ -1,0 +1,106 @@
+import sys
+from io import StringIO
+from pathlib import Path
+
+from pyinfra.operations import apt, files, server, systemd
+
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from tasks.common import add_apt_repo, base_packages
+
+SERVICE_META = {
+    "service": "dokploy",
+    "version_check": "docker service ls --filter name=dokploy --format '{{.Image}}' | head -1",
+    "health_check": "curl -sf http://localhost:3000 > /dev/null",
+    "health_timeout": 60,
+    "allowed_runtime_writes": ["traefik/*", "*.log"],
+}
+
+ADVERTISE_ADDR = "10.0.1.131"
+
+base_packages()
+
+# Dokploy hardcodes /etc/dokploy and stores its Postgres/Redis as docker
+# named volumes, so to keep the LXC disposable both have to land on the
+# bind-mounted ZFS dataset at /opt/storage. Order matters: the symlink
+# must exist before the upstream installer's `mkdir -p /etc/dokploy` runs,
+# and daemon.json must be in place before docker starts the first time
+# (data-root only takes effect on a fresh data dir).
+
+files.directory(
+    name="Dokploy state dir on ZFS",
+    path="/opt/storage/dokploy",
+)
+
+files.directory(
+    name="Docker data-root on ZFS",
+    path="/opt/storage/docker",
+)
+
+files.link(
+    name="Symlink /etc/dokploy to ZFS state dir",
+    path="/etc/dokploy",
+    target="/opt/storage/dokploy",
+    symbolic=True,
+)
+
+files.directory(
+    name="Docker config dir",
+    path="/etc/docker",
+)
+
+files.put(
+    name="Docker daemon.json",
+    src=StringIO('{"data-root": "/opt/storage/docker"}\n'),
+    dest="/etc/docker/daemon.json",
+)
+
+# Install docker ourselves instead of letting the Dokploy installer do it.
+# This gives us control of the boot order: docker starts with daemon.json
+# already in place, picks up the redirected data-root, and on a recovery
+# run rehydrates the existing swarm + services from the preserved raft
+# state before we even get to the install gate below.
+add_apt_repo(
+    name="docker",
+    url="https://download.docker.com/linux/debian",
+    key_url="https://download.docker.com/linux/debian/gpg",
+    suite="trixie",
+    component="stable",
+)
+
+apt.packages(
+    name="Install Docker",
+    packages=[
+        "docker-ce",
+        "docker-ce-cli",
+        "containerd.io",
+        "docker-buildx-plugin",
+        "docker-compose-plugin",
+    ],
+)
+
+systemd.service(
+    name="Enable and start Docker",
+    service="docker",
+    running=True,
+    enabled=True,
+)
+
+# Three cases to handle:
+#   1. dokploy services already running. Nothing to do (either recovery
+#      rehydrated them, or this is just a re-run on a healthy host).
+#   2. swarm is active but dokploy is missing. Bail loudly rather than
+#      letting the installer trample partial state.
+#   3. clean slate. Run the upstream installer.
+server.shell(
+    name="Install Dokploy",
+    commands=[f"""
+        if docker service ls 2>/dev/null | grep -q dokploy; then
+            exit 0
+        fi
+        if docker info 2>/dev/null | grep -q 'Swarm: active'; then
+            echo "swarm is active but dokploy services missing, manual recovery needed" >&2
+            exit 1
+        fi
+        ADVERTISE_ADDR={ADVERTISE_ADDR} curl -sSL https://dokploy.com/install.sh | sh
+    """.strip()],
+)
