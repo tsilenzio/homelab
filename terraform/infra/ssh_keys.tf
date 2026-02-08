@@ -3,7 +3,7 @@
 resource "terraform_data" "ssh_keys" {
   for_each = local.containers
 
-  triggers_replace = [each.value.ctid]
+  triggers_replace = [proxmox_virtual_environment_container.lxc[each.key].id]
 
   provisioner "remote-exec" {
     inline = [
@@ -17,6 +17,4 @@ resource "terraform_data" "ssh_keys" {
       user = "root"
     }
   }
-
-  depends_on = [proxmox_virtual_environment_container.lxc]
 }

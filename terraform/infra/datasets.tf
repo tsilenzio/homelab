@@ -33,9 +33,13 @@ resource "zfs_filesystem" "lxc_state" {
     value = "off"
   }
 
+  # On OpenZFS/Linux, xattr=on is an alias for SA-based xattrs (functionally
+  # identical to "sa"), and the kernel normalizes the stored value to "on".
+  # Setting "sa" causes terraform to ping-pong forever because the read-back
+  # value never matches, so use "on" explicitly.
   property {
     name  = "xattr"
-    value = "sa"
+    value = "on"
   }
 
   property {
