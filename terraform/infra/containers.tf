@@ -170,10 +170,12 @@ locals {
     }
 
     github-runner = {
-      ctid    = 124
-      cores   = 4
-      memory  = 4096
-      disk_gb = 32
+      ctid       = 124
+      cores      = 4
+      memory     = 4096
+      disk_gb    = 32
+      privileged = true
+      keyctl     = true
 
       tags = ["services"]
       networks = [
