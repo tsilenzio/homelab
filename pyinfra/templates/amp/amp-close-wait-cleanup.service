@@ -1,0 +1,8 @@
+[Unit]
+Description=Kill leaked CLOSE-WAIT sockets on AMP web UI port
+
+[Service]
+Type=oneshot
+# Workaround for AMP 2.7 CLOSE-WAIT socket leak (fixed in 2.7.2)
+# https://discourse.cubecoders.com/t/amp-web-panel-stops-working/39279
+ExecStart=/usr/sbin/ss -K state close-wait 'sport = :8080'

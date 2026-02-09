@@ -77,11 +77,32 @@ files.put(
     dest="/etc/systemd/system/amp-graceful-shutdown.service",
 )
 
+# Work around AMP 2.7 CLOSE-WAIT leak on :8080 (fixed in 2.7.2, kept in
+# case it regresses). No-op when there's nothing to clean up.
+files.put(
+    name="AMP CLOSE-WAIT cleanup service",
+    src=str(TEMPLATES / "amp-close-wait-cleanup.service"),
+    dest="/etc/systemd/system/amp-close-wait-cleanup.service",
+)
+
+files.put(
+    name="AMP CLOSE-WAIT cleanup timer",
+    src=str(TEMPLATES / "amp-close-wait-cleanup.timer"),
+    dest="/etc/systemd/system/amp-close-wait-cleanup.timer",
+)
+
 systemd.daemon_reload()
 
 systemd.service(
     name="Enable AMP graceful shutdown",
     service="amp-graceful-shutdown",
+    running=True,
+    enabled=True,
+)
+
+systemd.service(
+    name="Enable AMP CLOSE-WAIT cleanup timer",
+    service="amp-close-wait-cleanup.timer",
     running=True,
     enabled=True,
 )

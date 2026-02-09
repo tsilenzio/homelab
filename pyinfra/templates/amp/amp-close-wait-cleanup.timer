@@ -1,0 +1,9 @@
+[Unit]
+Description=Periodically kill leaked CLOSE-WAIT sockets on AMP web UI port
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target
