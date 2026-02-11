@@ -72,14 +72,15 @@ systemd.service(
     enabled=True,
 )
 
-# Tailscale needs manual authentication. Check if already connected,
-# print instructions if not.
+# First run requires interactive auth: ssh in and run tailscale up.
+# Once authenticated, tailscale set applies config changes idempotently
+# without re-prompting for login.
 server.shell(
-    name="Check Tailscale auth status",
+    name="Configure Tailscale subnet routing",
     commands=[
         "tailscale status --json 2>/dev/null | grep -q '\"BackendState\":\"Running\"' && "
-        "echo 'tailscale: already authenticated' || "
-        "echo 'MANUAL STEP: ssh root@10.0.1.111 and run: "
+        "tailscale set --advertise-routes=10.0.0.0/16 --accept-routes || "
+        "echo 'NOT AUTHENTICATED: ssh root@10.0.1.111 and run: "
         "tailscale up --advertise-routes=10.0.0.0/16 --accept-routes'"
     ],
 )
