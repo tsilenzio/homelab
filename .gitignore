@@ -12,6 +12,9 @@ shared-config.json
 pyinfra/.venv/
 __pycache__/
 
+# pyinfra runtime artifacts
+pyinfra/pyinfra-debug.log
+
 # Secrets, credentials, env files
 .env
 .env.*
