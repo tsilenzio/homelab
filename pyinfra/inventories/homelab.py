@@ -30,3 +30,7 @@ foundation = _hosts_for_tier("foundation")
 core = _hosts_for_tier("core")
 services = _hosts_for_tier("services")
 applications = _hosts_for_tier("applications")
+
+proxmox_host = [
+    ("10.0.1.1", {"name": "phoenix"}),
+]
