@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch authorized_keys for changes and reconcile to all LXCs
+
+[Path]
+PathChanged=/root/.ssh/authorized_keys
+Unit=ssh-keys-reconcile.service
+
+[Install]
+WantedBy=multi-user.target

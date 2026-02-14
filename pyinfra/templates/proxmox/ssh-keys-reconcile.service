@@ -1,0 +1,6 @@
+[Unit]
+Description=Reconcile SSH authorized_keys to all running LXCs
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/ssh-keys-reconcile.sh
