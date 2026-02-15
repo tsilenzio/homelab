@@ -1,0 +1,53 @@
+from pathlib import Path
+
+from pyinfra.operations import files, server, systemd
+
+TEMPLATES = Path(__file__).parent.parent / "templates" / "proxmox"
+AUTHORIZED_KEYS_SOURCE = Path(__file__).parent.parent.parent / "homelab" / "proxmox" / "authorized_keys"
+
+files.put(
+    name="Authorized keys on Proxmox host",
+    src=str(AUTHORIZED_KEYS_SOURCE),
+    dest="/root/.ssh/authorized_keys",
+    mode="0600",
+)
+
+files.put(
+    name="ssh-keys-reconcile script",
+    src=str(TEMPLATES / "ssh-keys-reconcile.sh"),
+    dest="/usr/local/bin/ssh-keys-reconcile.sh",
+    mode="0755",
+)
+
+files.put(
+    name="ssh-keys-reconcile systemd path unit",
+    src=str(TEMPLATES / "ssh-keys-reconcile.path"),
+    dest="/etc/systemd/system/ssh-keys-reconcile.path",
+)
+
+files.put(
+    name="ssh-keys-reconcile systemd service unit",
+    src=str(TEMPLATES / "ssh-keys-reconcile.service"),
+    dest="/etc/systemd/system/ssh-keys-reconcile.service",
+)
+
+systemd.daemon_reload()
+
+server.shell(
+    name="Baseline ssh-keys-reconcile digest",
+    commands=[
+        "sha256sum /root/.ssh/authorized_keys | cut -d' ' -f1 > /etc/ssh-keys-reconcile.expected-digest",
+    ],
+)
+
+server.shell(
+    name="Initial ssh-keys-reconcile run",
+    commands=["/usr/local/bin/ssh-keys-reconcile.sh"],
+)
+
+systemd.service(
+    name="Enable and start ssh-keys-reconcile path watcher",
+    service="ssh-keys-reconcile.path",
+    running=True,
+    enabled=True,
+)
