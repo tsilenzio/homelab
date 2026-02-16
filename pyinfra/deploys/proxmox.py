@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from pyinfra.operations import files, server, systemd
+from pyinfra.operations import apt, files, server, systemd
 
 TEMPLATES = Path(__file__).parent.parent / "templates" / "proxmox"
 AUTHORIZED_KEYS_SOURCE = Path(__file__).parent.parent.parent / "homelab" / "proxmox" / "authorized_keys"
@@ -48,6 +48,24 @@ server.shell(
 systemd.service(
     name="Enable and start ssh-keys-reconcile path watcher",
     service="ssh-keys-reconcile.path",
+    running=True,
+    enabled=True,
+)
+
+apt.packages(
+    name="Install Sanoid",
+    packages=["sanoid", "pv"],
+)
+
+files.put(
+    name="Sanoid config",
+    src=str(TEMPLATES / "sanoid.conf"),
+    dest="/etc/sanoid/sanoid.conf",
+)
+
+systemd.service(
+    name="Enable and start Sanoid timer",
+    service="sanoid.timer",
     running=True,
     enabled=True,
 )
