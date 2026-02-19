@@ -69,3 +69,8 @@ systemd.service(
     running=True,
     enabled=True,
 )
+
+files.directory(
+    name="AMP datastores convention dir on host",
+    path="/mnt/lxc-state/amp/data/datastores",
+)
