@@ -27,6 +27,13 @@ apt.packages(
     packages=[f"postgresql-{PG_VERSION}"],
 )
 
+server.shell(
+    name="Initialize Postgres cluster if missing",
+    commands=[
+        f"test -d /var/lib/postgresql/{PG_VERSION}/main || pg_createcluster {PG_VERSION} main",
+    ],
+)
+
 db_password = get_or_generate("infisical_db_password")
 
 files.template(
