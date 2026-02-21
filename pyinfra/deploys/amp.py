@@ -47,6 +47,28 @@ apt.update(cache_time=0)
 amp_password = get_or_generate("amp_admin_password")
 amp_sys_password = get_or_generate("amp_sys_password")
 
+files.directory(
+    name="AMP data dir on ZFS",
+    path="/opt/amp/.ampdata",
+)
+
+files.directory(
+    name="AMP datastores convention dir",
+    path="/opt/amp/datastores",
+)
+
+files.directory(
+    name="AMP user home dir",
+    path="/home/amp",
+)
+
+files.link(
+    name="Symlink ~/.ampdata to ZFS",
+    path="/home/amp/.ampdata",
+    target="/opt/amp/.ampdata",
+    symbolic=True,
+)
+
 # AMP installer is interactive by default but supports unattended mode
 # via ANSWER_* env vars. Skip if ampinstmgr is already present.
 server.shell(
@@ -66,6 +88,11 @@ server.shell(
         bash -c 'curl -sSL https://cubecoders.com/getamp.sh | bash'
     """.strip()],
     _get_pty=True,
+)
+
+server.shell(
+    name="Fix AMP data ownership after install",
+    commands=["chown -R amp:amp /opt/amp/.ampdata /opt/amp/datastores"],
 )
 
 # Stops all running game instances cleanly when the container reboots, so
