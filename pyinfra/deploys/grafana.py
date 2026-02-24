@@ -5,6 +5,7 @@ from pyinfra.operations import apt, files, server, systemd
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from tasks.common import base_packages
+from tasks.secrets import get_or_generate
 
 SERVICE_META = {
     "service": "grafana",
@@ -43,6 +44,15 @@ server.shell(
 apt.packages(
     name="Install Grafana",
     packages=["grafana"],
+)
+
+grafana_secret_key = get_or_generate("grafana_secret_key")
+
+files.template(
+    name="Grafana config",
+    src=str(TEMPLATES / "grafana.ini.j2"),
+    dest="/etc/grafana/grafana.ini",
+    secret_key=grafana_secret_key,
 )
 
 files.template(
