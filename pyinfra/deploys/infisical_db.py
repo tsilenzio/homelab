@@ -6,6 +6,7 @@ from pyinfra.operations import apt, files, postgres, server, systemd
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from tasks.common import base_packages
+from tasks.postgres_exporter import postgres_exporter
 from tasks.secrets import get_or_generate
 
 SERVICE_META = {
@@ -72,3 +73,5 @@ postgres.database(
     owner="infisical",
     _su_user="postgres",
 )
+
+postgres_exporter(password=get_or_generate("infisical_db_exporter_password"))
