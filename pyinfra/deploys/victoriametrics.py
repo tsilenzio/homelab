@@ -16,10 +16,12 @@ SERVICE_META = {
 
 VM_VERSION = "1.139.0"
 AM_VERSION = "0.31.1"
+BB_VERSION = "0.28.0"
 
 VM_URL = f"https://github.com/VictoriaMetrics/VictoriaMetrics/releases/download/v{VM_VERSION}/victoria-metrics-linux-amd64-v{VM_VERSION}.tar.gz"
 VMUTILS_URL = f"https://github.com/VictoriaMetrics/VictoriaMetrics/releases/download/v{VM_VERSION}/vmutils-linux-amd64-v{VM_VERSION}.tar.gz"
 AM_URL = f"https://github.com/prometheus/alertmanager/releases/download/v{AM_VERSION}/alertmanager-{AM_VERSION}.linux-amd64.tar.gz"
+BB_URL = f"https://github.com/prometheus/blackbox_exporter/releases/download/v{BB_VERSION}/blackbox_exporter-{BB_VERSION}.linux-amd64.tar.gz"
 
 TEMPLATES = Path(__file__).parent.parent / "templates" / "victoriametrics"
 
@@ -83,6 +85,34 @@ files.put(
     dest="/etc/systemd/system/alertmanager.service",
 )
 
+server.shell(
+    name="Install blackbox_exporter",
+    commands=[f"""
+        test -f /usr/local/bin/blackbox_exporter || (
+            curl -fsSL {BB_URL} | tar xz -C /tmp &&
+            cp /tmp/blackbox_exporter-{BB_VERSION}.linux-amd64/blackbox_exporter /usr/local/bin/ &&
+            rm -rf /tmp/blackbox_exporter-{BB_VERSION}.linux-amd64
+        )
+    """.strip()],
+)
+
+files.directory(
+    name="blackbox_exporter config dir",
+    path="/etc/blackbox_exporter",
+)
+
+files.put(
+    name="blackbox_exporter config",
+    src=str(TEMPLATES / "blackbox.yml"),
+    dest="/etc/blackbox_exporter/blackbox.yml",
+)
+
+files.put(
+    name="blackbox_exporter systemd unit",
+    src=str(TEMPLATES / "blackbox_exporter.service"),
+    dest="/etc/systemd/system/blackbox_exporter.service",
+)
+
 systemd.daemon_reload()
 
 systemd.service(
@@ -102,6 +132,13 @@ systemd.service(
 systemd.service(
     name="Enable and start Alertmanager",
     service="alertmanager",
+    running=True,
+    enabled=True,
+)
+
+systemd.service(
+    name="Enable and start blackbox_exporter",
+    service="blackbox_exporter",
     running=True,
     enabled=True,
 )
