@@ -42,10 +42,10 @@ files.put(
 )
 
 server.shell(
-    name="Install vmagent",
+    name="Install vmagent and vmalert",
     commands=[f"""
-        test -f /usr/local/bin/vmagent-prod ||
-        curl -fsSL {VMUTILS_URL} | tar xz -C /usr/local/bin vmagent-prod
+        (test -f /usr/local/bin/vmagent-prod && test -f /usr/local/bin/vmalert-prod) ||
+        curl -fsSL {VMUTILS_URL} | tar xz -C /usr/local/bin vmagent-prod vmalert-prod
     """.strip()],
 )
 
@@ -59,6 +59,18 @@ files.put(
     name="vmagent systemd unit",
     src=str(TEMPLATES / "vmagent.service"),
     dest="/etc/systemd/system/vmagent.service",
+)
+
+files.put(
+    name="vmalert rules",
+    src=str(TEMPLATES / "rules.yml"),
+    dest="/var/lib/vmalert/rules.yml",
+)
+
+files.put(
+    name="vmalert systemd unit",
+    src=str(TEMPLATES / "vmalert.service"),
+    dest="/etc/systemd/system/vmalert.service",
 )
 
 server.shell(
@@ -139,6 +151,13 @@ systemd.service(
 systemd.service(
     name="Enable and start blackbox_exporter",
     service="blackbox_exporter",
+    running=True,
+    enabled=True,
+)
+
+systemd.service(
+    name="Enable and start vmalert",
+    service="vmalert",
     running=True,
     enabled=True,
 )

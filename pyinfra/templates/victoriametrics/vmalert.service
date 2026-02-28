@@ -1,0 +1,15 @@
+[Unit]
+Description=vmalert
+After=victoriametrics.service alertmanager.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/vmalert-prod \
+  -rule=/var/lib/vmalert/rules.yml \
+  -datasource.url=http://localhost:8428 \
+  -notifier.url=http://localhost:9093 \
+  -remoteWrite.url=http://localhost:8428
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
