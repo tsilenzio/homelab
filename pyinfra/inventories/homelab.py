@@ -7,6 +7,7 @@ CONTAINERS = {
     "tailscale":       (111, "core"),
     "victoriametrics": (112, "core"),
     "grafana":         (113, "core"),
+    "uptime-kuma":     (114, "core"),
     "caddy":           (120, "services"),
     "forgejo":         (121, "services"),
     "ntfy":            (122, "services"),

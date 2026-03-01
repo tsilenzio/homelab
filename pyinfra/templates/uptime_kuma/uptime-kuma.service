@@ -1,0 +1,19 @@
+[Unit]
+Description=Uptime Kuma
+Requires=docker.service
+After=docker.service
+
+[Service]
+Restart=always
+TimeoutStartSec=0
+ExecStartPre=-/usr/bin/docker stop uptime-kuma
+ExecStartPre=-/usr/bin/docker rm uptime-kuma
+ExecStartPre=/usr/bin/docker pull louislam/uptime-kuma:1
+ExecStart=/usr/bin/docker run --rm --name=uptime-kuma \
+  -p 3001:3001 \
+  -v /var/lib/uptime-kuma:/app/data \
+  louislam/uptime-kuma:1
+ExecStop=/usr/bin/docker stop uptime-kuma
+
+[Install]
+WantedBy=multi-user.target
