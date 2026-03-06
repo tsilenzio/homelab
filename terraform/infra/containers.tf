@@ -80,9 +80,9 @@ locals {
         { bridge = local.bridges.internal },
       ]
       mounts = {
-        "victoriametrics/data"   = { path = "/var/lib/victoria-metrics-data" },
+        "victoriametrics/data"    = { path = "/var/lib/victoria-metrics-data" },
         "victoriametrics/vmagent" = { path = "/var/lib/vmagent" },
-        "alertmanager/data"      = { path = "/var/lib/alertmanager" },
+        "alertmanager/data"       = { path = "/var/lib/alertmanager" },
       }
     }
 
@@ -102,6 +102,21 @@ locals {
       }
     }
 
+    uptime-kuma = {
+      ctid    = 114
+      cores   = 1
+      memory  = 512
+      disk_gb = 4
+
+      tags = ["core"]
+      networks = [
+        { bridge = local.bridges.internal },
+      ]
+      mounts = {
+        "uptime-kuma/data" = { path = "/var/lib/uptime-kuma" },
+      }
+    }
+
     # Services
 
     caddy = {
@@ -117,6 +132,7 @@ locals {
       ]
       mounts = {
         "caddy/config" = { path = "/etc/caddy", readonly = true },
+        "caddy/tls"    = { path = "/var/lib/caddy" },
       }
     }
 
@@ -176,6 +192,7 @@ locals {
       disk_gb    = 32
       privileged = true
       keyctl     = true
+      ccd_pin    = 1
 
       tags = ["services"]
       networks = [
@@ -194,6 +211,7 @@ locals {
       disk_gb    = 16
       privileged = true
       keyctl     = true
+      ccd_pin    = 1
 
       tags = ["services"]
       networks = [
@@ -213,6 +231,7 @@ locals {
       disk_gb    = 64
       privileged = true
       keyctl     = true
+      ccd_pin    = 0
 
       tags = ["applications"]
       networks = [
@@ -231,6 +250,7 @@ locals {
       disk_gb    = 32
       privileged = true
       keyctl     = true
+      ccd_pin    = 1
       tags       = ["applications"]
       networks = [
         { bridge = local.bridges.internal },
@@ -242,80 +262,23 @@ locals {
   }
 }
 
-resource "proxmox_virtual_environment_container" "lxc" {
+module "containers" {
+  source   = "./modules/container"
   for_each = local.containers
 
-  node_name    = var.proxmox_node
-  vm_id        = each.value.ctid
-  unprivileged = !try(each.value.privileged, false)
-  tags         = sort(each.value.tags)
-
-  start_on_boot = true
-  started       = true
-
-  operating_system {
-    template_file_id = local.template
-    type             = "debian"
-  }
-
-  cpu {
-    cores = each.value.cores
-  }
-
-  memory {
-    dedicated = each.value.memory
-    swap      = each.value.memory # 1:1 ratio, backed by host zram
-  }
-
-  disk {
-    datastore_id = var.container_datastore
-    size         = each.value.disk_gb
-  }
-
-  features {
-    nesting = true
-    keyctl  = try(each.value.keyctl, false)
-  }
-
-  dynamic "network_interface" {
-    for_each = each.value.networks
-    content {
-      name     = "eth${network_interface.key}"
-      bridge   = network_interface.value.bridge
-      firewall = network_interface.value.bridge == local.bridges.public
-    }
-  }
-
-  dynamic "mount_point" {
-    for_each = each.value.mounts
-    content {
-      volume    = "${local.host_mount_base}/${mount_point.key}"
-      path      = mount_point.value.path
-      read_only = try(mount_point.value.readonly, false)
-    }
-  }
-
-  initialization {
-    hostname = each.key
-
-    dynamic "ip_config" {
-      for_each = each.value.networks
-      content {
-        ipv4 {
-          address = ip_config.value.bridge == local.bridges.public ? (
-            "${ip_config.value.ip}/${var.public.mask}"
-          ) : "${try(ip_config.value.ip, "${local.subnets.homelab}.${each.value.ctid}")}/${local.subnets.mask}"
-          gateway = ip_config.value.bridge == local.bridges.public ? var.public.gateway : (
-            ip_config.key == 0 ? local.router : null
-          )
-        }
-      }
-    }
-
-    dns {
-      servers = [local.router]
-    }
-  }
+  name                = each.key
+  config              = each.value
+  proxmox_node        = var.proxmox_node
+  proxmox_host        = var.proxmox_host
+  template            = local.template
+  container_datastore = var.container_datastore
+  host_mount_base     = local.host_mount_base
+  dataset_base        = local.dataset_base
+  bridges             = local.bridges
+  subnets             = local.subnets
+  router              = local.router
+  public              = var.public
+  ccd_cores           = local.ccd_cores
 
   depends_on = [zfs_filesystem.dataset]
 }
