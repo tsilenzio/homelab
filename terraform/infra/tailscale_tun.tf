@@ -20,5 +20,5 @@ resource "terraform_data" "tailscale_tun" {
     }
   }
 
-  depends_on = [proxmox_virtual_environment_container.lxc]
+  depends_on = [module.containers]
 }

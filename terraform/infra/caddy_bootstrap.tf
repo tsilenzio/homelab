@@ -26,8 +26,7 @@ resource "terraform_data" "caddy_bootstrap" {
   }
 
   depends_on = [
-    proxmox_virtual_environment_container.lxc,
+    module.containers["caddy"],
     zfs_filesystem.dataset,
-    terraform_data.mount_ownership,
   ]
 }

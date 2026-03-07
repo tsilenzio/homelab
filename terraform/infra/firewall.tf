@@ -105,14 +105,14 @@ resource "proxmox_virtual_environment_firewall_rules" "host" {
 
 resource "proxmox_virtual_environment_firewall_options" "caddy" {
   node_name    = var.proxmox_node
-  container_id = proxmox_virtual_environment_container.lxc["caddy"].vm_id
+  container_id = module.containers["caddy"].lxc.vm_id
   enabled      = true
   input_policy = "DROP"
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "caddy" {
   node_name    = var.proxmox_node
-  container_id = proxmox_virtual_environment_container.lxc["caddy"].vm_id
+  container_id = module.containers["caddy"].lxc.vm_id
 
   rule {
     security_group = proxmox_virtual_environment_cluster_firewall_security_group.web_public.name
@@ -124,7 +124,7 @@ resource "proxmox_virtual_environment_firewall_rules" "caddy" {
 # AMP port rules managed dynamically by lifecycle script, not Terraform
 resource "proxmox_virtual_environment_firewall_options" "amp" {
   node_name    = var.proxmox_node
-  container_id = proxmox_virtual_environment_container.lxc["amp"].vm_id
+  container_id = module.containers["amp"].lxc.vm_id
   enabled      = true
   input_policy = "DROP"
 }
