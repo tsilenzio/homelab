@@ -121,7 +121,7 @@ resource "proxmox_virtual_environment_firewall_rules" "caddy" {
   }
 }
 
-# AMP port rules managed dynamically by lifecycle script, not Terraform
+# AMP port rules in amp_firewall.tf (static until a dynamic lifecycle script replaces it)
 resource "proxmox_virtual_environment_firewall_options" "amp" {
   node_name    = var.proxmox_node
   container_id = module.containers["amp"].lxc.vm_id
