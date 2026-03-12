@@ -1,6 +1,10 @@
+import sys
 from pathlib import Path
 
 from pyinfra.operations import apt, files, server, systemd
+
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from tasks.fail2ban import fail2ban
 
 TEMPLATES = Path(__file__).parent.parent / "templates" / "proxmox"
 AUTHORIZED_KEYS_SOURCE = Path(__file__).parent.parent.parent / "homelab" / "proxmox" / "authorized_keys"
@@ -74,3 +78,5 @@ files.directory(
     name="AMP datastores convention dir on host",
     path="/mnt/lxc-state/amp/data/datastores",
 )
+
+fail2ban(jails=["sshd", "proxmox"])

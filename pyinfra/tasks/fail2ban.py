@@ -31,6 +31,14 @@ def fail2ban(jails=None, bantime="1h", findtime="10m", maxretry=5):
             dest=f"/etc/fail2ban/jail.d/{jail}.local",
         )
 
+        filter_src = TEMPLATES / "filters" / f"{jail}.conf"
+        if filter_src.exists():
+            files.put(
+                name=f"fail2ban {jail} filter",
+                src=str(filter_src),
+                dest=f"/etc/fail2ban/filter.d/{jail}.local",
+            )
+
     systemd.service(
         name="Enable and start fail2ban",
         service="fail2ban",
