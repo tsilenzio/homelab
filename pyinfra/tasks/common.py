@@ -4,11 +4,14 @@ from pathlib import Path
 from pyinfra.api.deploy import deploy
 from pyinfra.operations import apt, files, server, systemd
 
+from tasks.fail2ban import fail2ban
+
 
 @deploy("Install base packages")
 def base_packages():
     apt.update(cache_time=3600)
     apt.packages(["curl", "ca-certificates", "gnupg"])
+    fail2ban(jails=["sshd"])
 
 
 @deploy("Add apt repository")
