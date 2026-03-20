@@ -280,5 +280,11 @@ module "containers" {
   public              = var.public
   ccd_cores           = local.ccd_cores
 
-  depends_on = [zfs_filesystem.dataset]
+  depends_on = [
+    zfs_filesystem.dataset,
+    zfs_filesystem.amp_data,
+    zfs_filesystem.infisical_db_data,
+    zfs_filesystem.forgejo_data,
+    zfs_filesystem.forgejo_db,
+  ]
 }
