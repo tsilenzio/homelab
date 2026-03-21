@@ -7,7 +7,13 @@ output "container_ips" {
 
 output "dataset_paths" {
   description = "Host mount paths for each dataset"
-  value = {
-    for key, ds in zfs_filesystem.dataset : key => ds.mountpoint
-  }
+  value = merge(
+    { for key, ds in zfs_filesystem.dataset : key => ds.mountpoint },
+    {
+      "amp/data"          = zfs_filesystem.amp_data.mountpoint
+      "infisical-db/data" = zfs_filesystem.infisical_db_data.mountpoint
+      "forgejo/data"      = zfs_filesystem.forgejo_data.mountpoint
+      "forgejo/db"        = zfs_filesystem.forgejo_db.mountpoint
+    },
+  )
 }
