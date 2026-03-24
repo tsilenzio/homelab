@@ -74,6 +74,27 @@ systemd.service(
     enabled=True,
 )
 
+files.put(
+    name="syncoid-replicate systemd service unit",
+    src=str(TEMPLATES / "syncoid-replicate.service"),
+    dest="/etc/systemd/system/syncoid-replicate.service",
+)
+
+files.put(
+    name="syncoid-replicate systemd timer unit",
+    src=str(TEMPLATES / "syncoid-replicate.timer"),
+    dest="/etc/systemd/system/syncoid-replicate.timer",
+)
+
+systemd.daemon_reload(name="Reload systemd for syncoid units")
+
+systemd.service(
+    name="Enable and start syncoid-replicate timer",
+    service="syncoid-replicate.timer",
+    running=True,
+    enabled=True,
+)
+
 files.directory(
     name="AMP datastores convention dir on host",
     path="/mnt/lxc-state/amp/data/datastores",

@@ -1,0 +1,9 @@
+[Unit]
+Description=Replicate rpool/data/lxc-state snapshots to bpool/replica
+After=zfs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/syncoid --recursive --no-sync-snap --no-privilege-elevation rpool/data/lxc-state bpool/replica/lxc-state
+Nice=10
+IOSchedulingClass=idle
