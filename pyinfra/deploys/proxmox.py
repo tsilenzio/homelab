@@ -95,6 +95,12 @@ systemd.service(
     enabled=True,
 )
 
+files.put(
+    name="Proxmox vzdump daily backup job",
+    src=str(TEMPLATES / "vzdump-jobs.cfg"),
+    dest="/etc/pve/jobs.cfg",
+)
+
 files.directory(
     name="AMP datastores convention dir on host",
     path="/mnt/lxc-state/amp/data/datastores",
