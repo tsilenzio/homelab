@@ -95,10 +95,9 @@ resource "zfs_filesystem" "amp_data" {
     value = "disabled"
   }
 
-  # TODO: re-enable after rebuild apply
-  # lifecycle {
-  #   prevent_destroy = true
-  # }
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "zfs_filesystem" "infisical_db_data" {
@@ -115,20 +114,18 @@ resource "zfs_filesystem" "infisical_db_data" {
     value = "metadata"
   }
 
-  # TODO: re-enable after rebuild apply
-  # lifecycle {
-  #   prevent_destroy = true
-  # }
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "zfs_filesystem" "forgejo_data" {
   name       = "${zfs_filesystem.service_parent["forgejo"].name}/data"
   mountpoint = "${local.host_mount_base}/forgejo/data"
 
-  # TODO: re-enable after rebuild apply
-  # lifecycle {
-  #   prevent_destroy = true
-  # }
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "zfs_filesystem" "forgejo_db" {
@@ -145,8 +142,7 @@ resource "zfs_filesystem" "forgejo_db" {
     value = "metadata"
   }
 
-  # TODO: re-enable after rebuild apply
-  # lifecycle {
-  #   prevent_destroy = true
-  # }
+  lifecycle {
+    prevent_destroy = true
+  }
 }
