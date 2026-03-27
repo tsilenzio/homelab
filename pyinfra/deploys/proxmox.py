@@ -4,10 +4,14 @@ from pathlib import Path
 from pyinfra.operations import apt, files, server, systemd
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
+from tasks.common import wait_for_apt_lock
 from tasks.fail2ban import fail2ban
 
-TEMPLATES = Path(__file__).parent.parent / "templates" / "proxmox"
-AUTHORIZED_KEYS_SOURCE = Path(__file__).parent.parent.parent / "homelab" / "proxmox" / "authorized_keys"
+PYINFRA_DIR = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = PYINFRA_DIR.parent
+
+TEMPLATES = PYINFRA_DIR / "templates" / "proxmox"
+AUTHORIZED_KEYS_SOURCE = PROJECT_ROOT / "homelab" / "proxmox" / "authorized_keys"
 
 files.put(
     name="Authorized keys on Proxmox host",
@@ -55,6 +59,8 @@ systemd.service(
     running=True,
     enabled=True,
 )
+
+wait_for_apt_lock()
 
 apt.packages(
     name="Install Sanoid",

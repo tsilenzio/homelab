@@ -7,8 +7,18 @@ from pyinfra.operations import apt, files, server, systemd
 from tasks.fail2ban import fail2ban
 
 
+@deploy("Wait for dpkg lock")
+def wait_for_apt_lock(timeout=600):
+    server.shell(
+        commands=[
+            f"timeout {timeout} bash -c 'while fuser /var/lib/dpkg/lock-frontend >/dev/null 2>&1 || fuser /var/lib/dpkg/lock >/dev/null 2>&1; do sleep 5; done'"
+        ],
+    )
+
+
 @deploy("Install base packages")
 def base_packages():
+    wait_for_apt_lock()
     apt.update(cache_time=3600)
     apt.packages(["curl", "ca-certificates", "gnupg"])
     fail2ban(jails=["sshd"])
