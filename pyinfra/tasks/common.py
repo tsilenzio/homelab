@@ -20,7 +20,7 @@ def wait_for_apt_lock(timeout=600):
 def base_packages():
     wait_for_apt_lock()
     apt.update(cache_time=3600)
-    apt.packages(["curl", "ca-certificates", "gnupg"])
+    apt.packages(["curl", "ca-certificates", "gnupg", "sudo"])
     fail2ban(jails=["sshd"])
 
 
