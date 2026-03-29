@@ -63,8 +63,8 @@ systemd.service(
 wait_for_apt_lock()
 
 apt.packages(
-    name="Install Sanoid",
-    packages=["sanoid", "pv"],
+    name="Install host packages",
+    packages=["sanoid", "pv", "sudo"],
 )
 
 files.put(
