@@ -25,9 +25,9 @@ def base_packages():
 
 
 @deploy("Add apt repository")
-def add_apt_repo(name, url, key_url, suite, component):
-    keyring = f"/usr/share/keyrings/{name}.gpg"
-    sources = f"/etc/apt/sources.list.d/{name}.sources"
+def add_apt_repo(repo_name, url, key_url, suite, component):
+    keyring = f"/usr/share/keyrings/{repo_name}.gpg"
+    sources = f"/etc/apt/sources.list.d/{repo_name}.sources"
 
     server.shell(
         commands=[

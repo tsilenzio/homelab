@@ -19,7 +19,7 @@ TEMPLATES = Path(__file__).parent.parent / "templates" / "uptime_kuma"
 base_packages()
 
 add_apt_repo(
-    name="docker",
+    repo_name="docker",
     url="https://download.docker.com/linux/debian",
     key_url="https://download.docker.com/linux/debian/gpg",
     suite="trixie",

@@ -60,7 +60,7 @@ files.put(
 # run rehydrates the existing swarm + services from the preserved raft
 # state before we even get to the install gate below.
 add_apt_repo(
-    name="docker",
+    repo_name="docker",
     url="https://download.docker.com/linux/debian",
     key_url="https://download.docker.com/linux/debian/gpg",
     suite="trixie",
