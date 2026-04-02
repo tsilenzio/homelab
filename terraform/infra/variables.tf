@@ -34,6 +34,7 @@ variable "public" {
   type = object({
     caddy   = string
     amp     = string
+    forgejo = string
     gateway = string
     mask    = optional(number, 29)
   })

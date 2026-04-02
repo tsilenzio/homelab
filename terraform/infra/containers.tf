@@ -145,6 +145,7 @@ locals {
       tags = ["services"]
       networks = [
         { bridge = local.bridges.internal },
+        { bridge = local.bridges.public, ip = var.public.forgejo },
       ]
       mounts = {
         "forgejo/data"   = { path = "/data/gitea" },

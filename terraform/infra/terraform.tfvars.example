@@ -4,5 +4,6 @@ proxmox_password = ""
 public = {
   caddy   = "x.x.x.x"
   amp     = "x.x.x.x"
+  forgejo = "x.x.x.x"
   gateway = "x.x.x.x"
 }

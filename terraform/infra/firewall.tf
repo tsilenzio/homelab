@@ -121,6 +121,33 @@ resource "proxmox_virtual_environment_firewall_rules" "caddy" {
   }
 }
 
+resource "proxmox_virtual_environment_firewall_options" "forgejo" {
+  node_name    = var.proxmox_node
+  container_id = module.containers["forgejo"].lxc.vm_id
+  enabled      = true
+  input_policy = "DROP"
+}
+
+resource "proxmox_virtual_environment_firewall_rules" "forgejo" {
+  node_name    = var.proxmox_node
+  container_id = module.containers["forgejo"].lxc.vm_id
+
+  rule {
+    security_group = proxmox_virtual_environment_cluster_firewall_security_group.web_public.name
+    iface          = "net1"
+    comment        = "Public HTTP/HTTPS"
+  }
+
+  rule {
+    type    = "in"
+    action  = "ACCEPT"
+    proto   = "tcp"
+    dport   = "22"
+    iface   = "net1"
+    comment = "Public SSH for git"
+  }
+}
+
 # AMP port rules in amp_firewall.tf (static until a dynamic lifecycle script replaces it)
 resource "proxmox_virtual_environment_firewall_options" "amp" {
   node_name    = var.proxmox_node
