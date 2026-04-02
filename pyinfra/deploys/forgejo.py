@@ -123,3 +123,14 @@ systemd.service(
     enabled=True,
     restarted=True,
 )
+
+admin_user = get_or_generate("forgejo_admin_user")
+admin_email = get_or_generate("forgejo_admin_email")
+admin_password = get_or_generate("forgejo_admin_password")
+
+server.shell(
+    name="Create forgejo admin user if missing",
+    commands=[
+        f"""su - git -c '/usr/local/bin/forgejo admin user list --config /etc/gitea/app.ini --work-path /data/gitea 2>/dev/null' | awk 'NR>1 {{print $2}}' | grep -qx '{admin_user}' || su - git -c '/usr/local/bin/forgejo admin user create --admin --username {admin_user} --email {admin_email} --password "{admin_password}" --config /etc/gitea/app.ini --work-path /data/gitea'"""
+    ],
+)
