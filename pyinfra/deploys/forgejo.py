@@ -5,7 +5,9 @@ from pathlib import Path
 from pyinfra.operations import apt, files, postgres, server, systemd
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from tasks.common import base_packages
+from tasks.common import base_packages, public_routing
+from tasks.config import load_shared_config
+from tasks.fail2ban import fail2ban
 from tasks.postgres_exporter import postgres_exporter
 from tasks.secrets import get_or_generate
 
@@ -19,10 +21,20 @@ SERVICE_META = {
 
 FORGEJO_VERSION = "14.0.3"
 FORGEJO_URL = f"https://codeberg.org/forgejo/forgejo/releases/download/v{FORGEJO_VERSION}/forgejo-{FORGEJO_VERSION}-linux-amd64"
+CADDY_VERSION = "2.11.2"
+CADDY_URL = f"https://github.com/caddyserver/caddy/releases/download/v{CADDY_VERSION}/caddy_{CADDY_VERSION}_linux_amd64.tar.gz"
 PG_VERSION = "17"
 TEMPLATES = Path(__file__).parent.parent / "templates" / "forgejo"
+CADDY_TEMPLATES = Path(__file__).parent.parent / "templates" / "caddy"
+
+shared = load_shared_config()
 
 base_packages()
+
+public_routing(
+    public_ip=shared["public"]["forgejo"],
+    gateway=shared["public"]["gateway"],
+)
 
 apt.packages(
     name="Install Postgres and git",
@@ -133,4 +145,54 @@ server.shell(
     commands=[
         f"""su - git -c '/usr/local/bin/forgejo admin user list --config /etc/gitea/app.ini --work-path /data/gitea 2>/dev/null' | awk 'NR>1 {{print $2}}' | grep -qx '{admin_user}' || su - git -c '/usr/local/bin/forgejo admin user create --admin --username {admin_user} --email {admin_email} --password "{admin_password}" --config /etc/gitea/app.ini --work-path /data/gitea'"""
     ],
+)
+
+server.shell(
+    name="Install Caddy",
+    commands=[f"""
+        test -f /usr/bin/caddy || (
+            curl -fsSL {CADDY_URL} | tar xz -C /tmp caddy &&
+            mv /tmp/caddy /usr/bin/caddy &&
+            chmod 755 /usr/bin/caddy
+        )
+    """.strip()],
+)
+
+files.directory(
+    name="Caddy config dir",
+    path="/etc/caddy",
+)
+
+files.directory(
+    name="Caddy log dir",
+    path="/var/log/caddy",
+)
+
+files.put(
+    name="Caddyfile for git.tsilenz.io",
+    src=str(TEMPLATES / "Caddyfile"),
+    dest="/etc/caddy/Caddyfile",
+)
+
+files.put(
+    name="Caddy systemd unit",
+    src=str(CADDY_TEMPLATES / "caddy.service"),
+    dest="/etc/systemd/system/caddy.service",
+)
+
+systemd.daemon_reload(name="Reload systemd for Caddy")
+
+systemd.service(
+    name="Enable and start Caddy",
+    service="caddy",
+    running=True,
+    enabled=True,
+    restarted=True,
+)
+
+fail2ban(
+    jails=["sshd", "forgejo"],
+    bantime="10m",
+    findtime="30m",
+    maxretry=15,
 )

@@ -1,0 +1,14 @@
+{
+	email tsilenzio@gmail.com
+	log default {
+		output file /var/log/caddy/access.log {
+			roll_size 50mb
+			roll_keep 10
+			roll_keep_for 720h
+		}
+	}
+}
+
+git.tsilenz.io {
+	reverse_proxy localhost:3000
+}
