@@ -47,19 +47,27 @@ apt.update(cache_time=0)
 amp_password = get_or_generate("amp_admin_password")
 amp_sys_password = get_or_generate("amp_sys_password")
 
+# Pre-create the amp user so /home/amp has correct ownership before the
+# AMP installer's .NET bundle tries to extract into it.
+server.shell(
+    name="Create amp system user",
+    commands=[
+        "id amp || useradd -r -m -s /bin/bash -d /home/amp amp",
+    ],
+)
+
 files.directory(
     name="AMP data dir on ZFS",
     path="/opt/amp/.ampdata",
+    user="amp",
+    group="amp",
 )
 
 files.directory(
     name="AMP datastores convention dir",
     path="/opt/amp/datastores",
-)
-
-files.directory(
-    name="AMP user home dir",
-    path="/home/amp",
+    user="amp",
+    group="amp",
 )
 
 files.link(
@@ -67,6 +75,8 @@ files.link(
     path="/home/amp/.ampdata",
     target="/opt/amp/.ampdata",
     symbolic=True,
+    user="amp",
+    group="amp",
 )
 
 # AMP installer is interactive by default but supports unattended mode
