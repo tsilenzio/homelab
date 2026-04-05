@@ -44,8 +44,9 @@ server.shell(
 # Pre-update apt to avoid the known Debian 13 install script hang
 apt.update(cache_time=0)
 
-amp_password = get_or_generate("amp_admin_password")
-amp_sys_password = get_or_generate("amp_sys_password")
+# Reserve AMP secrets so scripts/install-amp.sh finds them
+get_or_generate("amp_admin_password")
+get_or_generate("amp_sys_password")
 
 # Pre-create the amp user so /home/amp has correct ownership before the
 # AMP installer's .NET bundle tries to extract into it.
@@ -79,25 +80,19 @@ files.link(
     group="amp",
 )
 
-# AMP installer is interactive by default but supports unattended mode
-# via ANSWER_* env vars. Skip if ampinstmgr is already present.
+# AMP install itself happens out-of-band via scripts/install-amp.sh because
+# getamp.sh holds open a PTY that pyinfra can't reliably reap. This gate
+# fails loudly with actionable instructions the first time through.
 server.shell(
-    name="Install AMP",
-    commands=[f"""
-        command -v ampinstmgr >/dev/null || \
-        LANG=en_US.UTF-8 \
-        LC_ALL=en_US.UTF-8 \
-        USE_ANSWERS=y \
-        ANSWER_AMPUSER=admin \
-        ANSWER_AMPPASS={amp_password} \
-        ANSWER_SYSPASSWORD={amp_sys_password} \
-        ANSWER_INSTALLJAVA=y \
-        ANSWER_INSTALLSRCDSLIBS=y \
-        ANSWER_INSTALLDOCKER=y \
-        ANSWER_HTTPS=n \
-        bash -c 'curl -sSL https://cubecoders.com/getamp.sh | bash'
-    """.strip()],
-    _get_pty=True,
+    name="Verify AMP installed",
+    commands=[
+        """if ! command -v ampinstmgr >/dev/null; then
+    echo "" >&2
+    echo "AMP not installed yet. Run this from your Mac, then re-run the deploy:" >&2
+    echo "  ./scripts/install-amp.sh 10.0.1.130" >&2
+    exit 1
+fi"""
+    ],
 )
 
 server.shell(
