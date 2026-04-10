@@ -20,4 +20,14 @@ resource "proxmox_virtual_environment_firewall_rules" "amp" {
     comment = "Minecraft Java (BetterMCBMC401)"
     enabled = true
   }
+
+  rule {
+    type    = "in"
+    action  = "ACCEPT"
+    iface   = "net1"
+    proto   = "tcp"
+    dport   = "2224:2250"
+    comment = "AMP FileManagerPlugin SFTP (ADS + instances)"
+    enabled = true
+  }
 }
