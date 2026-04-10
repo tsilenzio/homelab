@@ -6,6 +6,7 @@ from pyinfra.operations import apt, files, server, systemd
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from tasks.common import base_packages, public_routing
 from tasks.config import load_shared_config
+from tasks.fail2ban import fail2ban
 from tasks.secrets import get_or_generate
 
 TEMPLATES = Path(__file__).parent.parent / "templates" / "amp"
@@ -138,3 +139,5 @@ systemd.service(
     running=True,
     enabled=True,
 )
+
+fail2ban(jails=["sshd", "amp-nginx"])

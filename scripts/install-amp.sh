@@ -27,6 +27,7 @@ get_secret_or() {
 AMP_USER=$(get_secret_or amp_admin_user admin)
 AMP_USER_PASS=$(get_secret amp_admin_password)
 AMP_SYS_PASS=$(get_secret amp_sys_password)
+AMP_LETSENCRYPT_EMAIL=$(get_secret amp_letsencrypt_email)
 AMP_EXT_HOSTNAME="${AMP_EXT_HOSTNAME:-gaming.tsilenz.io}"
 
 ssh "root@$HOST" bash -s <<SSH_SCRIPT
@@ -44,7 +45,8 @@ export ANSWER_SYSPASSWORD='$AMP_SYS_PASS'
 export ANSWER_INSTALLJAVA=y
 export ANSWER_INSTALLSRCDSLIBS=y
 export ANSWER_INSTALLDOCKER=y
-export ANSWER_HTTPS=n
+export ANSWER_HTTPS=y
+export ANSWER_EMAIL='$AMP_LETSENCRYPT_EMAIL'
 export EXT_HOSTNAME='$AMP_EXT_HOSTNAME'
 bash <(wget -qO- https://cubecoders.com/getamp.sh)
 SSH_SCRIPT
