@@ -69,6 +69,22 @@ services/        Per service upgrade.yaml files used by the upgrade orchestrator
 
 All containers run Debian 13 (Trixie). Persistent state lives on per service ZFS datasets, not inside container rootfs.
 
+## Architecture
+
+A few patterns shape the rest of the repo and aren't obvious from the setup steps.
+
+**Disposable LXC rootfs, persistent ZFS state.** Long-lived data (databases, game worlds, configs) lives on bind-mounted ZFS datasets, not inside the container rootfs. Destroying a container and recreating it from Terraform is a non-event because the state survives. `lifecycle { prevent_destroy = true }` guards the categorically critical datasets. Validated end-to-end by a deliberate full destroy-and-rebuild that successfully restored a real Minecraft world onto fresh containers.
+
+**Per-container Terraform module.** Each container's resources live behind a module boundary (`terraform/infra/modules/container/`) so the dependency graph is contained. Targeted destroys don't cascade across the fleet.
+
+**Hybrid external access per service.** Central Caddy for most HTTPS. Vendor-native integrations where they make sense: AMP's nginx + Let's Encrypt for the game-server admin panel, a Caddy sidecar inside the Forgejo container for `git.tsilenz.io` HTTPS preserving real client IPs on SSH. Each choice has documented trade-offs.
+
+**Defense-in-depth fail2ban.** Every LXC protects its own sshd via a shared `base_packages` helper. Service-specific jails layered on top (Forgejo web auth, AMP nginx 4xx floods, Caddy-wide 4xx, Proxmox pvedaemon). Escalating `bantime.increment` globally: first offenses get short bans, repeat attackers escalate up to 24h.
+
+**Layered backups.** Sanoid snapshots every 5 to 15 minutes on state datasets, syncoid incremental replication to a second physical NVMe, nightly vzdump archives. Three independent recovery paths.
+
+**Secrets via `get_or_generate`.** On first deploy, strong passwords are generated and persisted to a gitignored `pyinfra/secrets/homelab.json`. Subsequent deploys reuse existing values. Never checked into git, never regenerated surprising a working service.
+
 ## Setup
 
 ### Prerequisites
