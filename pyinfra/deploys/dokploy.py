@@ -6,6 +6,7 @@ from pyinfra.operations import apt, files, server, systemd
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from tasks.common import add_apt_repo, base_packages
+from tasks.fail2ban import fail2ban
 
 SERVICE_META = {
     "service": "dokploy",
@@ -104,3 +105,29 @@ server.shell(
         ADVERTISE_ADDR={ADVERTISE_ADDR} curl -sSL https://dokploy.com/install.sh | sh
     """.strip()],
 )
+
+# Enable Traefik access logs so fail2ban can watch for 4xx floods the same way
+# it does for Caddy. Traefik writes to the bind-mounted dynamic dir; the file
+# provider only reads .yml/.yaml/.toml, so access.log is ignored as config.
+# Dokploy upgrades may rewrite traefik.yml — re-run this deploy to restore.
+server.shell(
+    name="Enable Traefik access log",
+    commands=["""
+        if [ ! -f /etc/dokploy/traefik/traefik.yml ]; then
+            exit 0
+        fi
+        if grep -q '^accessLog:' /etc/dokploy/traefik/traefik.yml; then
+            exit 0
+        fi
+        cat >> /etc/dokploy/traefik/traefik.yml <<'EOF'
+
+accessLog:
+  filePath: /etc/dokploy/traefik/dynamic/access.log
+  format: json
+  bufferingSize: 0
+EOF
+        docker restart dokploy-traefik >/dev/null 2>&1 || true
+    """.strip()],
+)
+
+fail2ban(jails=["sshd", "traefik"])
