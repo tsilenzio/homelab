@@ -1,0 +1,20 @@
+http:
+  routers:
+{% for name, upstream in services.items() %}
+    {{ name }}:
+      rule: "Host(`{{ name }}.home.tsilenz.io`)"
+      entryPoints:
+        - websecure
+      service: {{ name }}
+      tls:
+        certResolver: letsencrypt-dns
+        domains:
+          - main: "*.home.tsilenz.io"
+{% endfor %}
+  services:
+{% for name, upstream in services.items() %}
+    {{ name }}:
+      loadBalancer:
+        servers:
+          - url: "http://{{ upstream }}"
+{% endfor %}

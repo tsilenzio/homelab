@@ -14,6 +14,16 @@ TEMPLATES = Path(__file__).parent.parent / "templates" / "dokploy"
 ACME_EMAIL = "tsilenzio@gmail.com"
 TRAEFIK_IMAGE = "traefik:v3.6.7"
 
+INTERNAL_SERVICES = {
+    "grafana":         "10.0.1.113:3000",
+    "adguard":         "10.0.1.110:80",
+    "kuma":            "10.0.1.114:3001",
+    "alertmanager":    "10.0.1.112:9093",
+    "victoriametrics": "10.0.1.112:8428",
+    "ntfy":            "10.0.1.122:80",
+    "woodpecker":      "10.0.1.123:8000",
+}
+
 secrets = load_secrets()
 
 SERVICE_META = {
@@ -127,6 +137,13 @@ files.template(
     src=str(TEMPLATES / "traefik.yml.j2"),
     dest="/etc/dokploy/traefik/traefik.yml",
     acme_email=ACME_EMAIL,
+)
+
+files.template(
+    name="Internal services routing",
+    src=str(TEMPLATES / "internal-services.yml.j2"),
+    dest="/etc/dokploy/traefik/dynamic/internal-services.yml",
+    services=INTERNAL_SERVICES,
 )
 
 # Mirrors dokploy-traefik's docker-run flags with CLOUDFLARE_DNS_API_TOKEN added.
