@@ -7,6 +7,14 @@ from pyinfra.operations import apt, files, server, systemd
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from tasks.common import add_apt_repo, base_packages
 from tasks.fail2ban import fail2ban
+from tasks.secrets import load as load_secrets
+
+TEMPLATES = Path(__file__).parent.parent / "templates" / "dokploy"
+
+ACME_EMAIL = "tsilenzio@gmail.com"
+TRAEFIK_IMAGE = "traefik:v3.6.7"
+
+secrets = load_secrets()
 
 SERVICE_META = {
     "service": "dokploy",
@@ -51,7 +59,12 @@ files.directory(
 
 files.put(
     name="Docker daemon.json",
-    src=StringIO('{"data-root": "/opt/storage/docker"}\n'),
+    src=StringIO(
+        '{\n'
+        '  "data-root": "/opt/storage/docker",\n'
+        '  "default-address-pools": [{"base": "172.30.0.0/16", "size": 24}]\n'
+        '}\n'
+    ),
     dest="/etc/docker/daemon.json",
 )
 
@@ -102,31 +115,40 @@ server.shell(
             echo "swarm is active but dokploy services missing, manual recovery needed" >&2
             exit 1
         fi
-        ADVERTISE_ADDR={ADVERTISE_ADDR} curl -sSL https://dokploy.com/install.sh | sh
+        ADVERTISE_ADDR={ADVERTISE_ADDR} \\
+        DOCKER_SWARM_INIT_ARGS="--default-addr-pool 172.30.0.0/16 --default-addr-pool-mask-length 24" \\
+        curl -sSL https://dokploy.com/install.sh | sh
     """.strip()],
 )
 
-# Enable Traefik access logs so fail2ban can watch for 4xx floods the same way
-# it does for Caddy. Traefik writes to the bind-mounted dynamic dir; the file
-# provider only reads .yml/.yaml/.toml, so access.log is ignored as config.
-# Dokploy upgrades may rewrite traefik.yml — re-run this deploy to restore.
-server.shell(
-    name="Enable Traefik access log",
-    commands=["""
-        if [ ! -f /etc/dokploy/traefik/traefik.yml ]; then
-            exit 0
-        fi
-        if grep -q '^accessLog:' /etc/dokploy/traefik/traefik.yml; then
-            exit 0
-        fi
-        cat >> /etc/dokploy/traefik/traefik.yml <<'EOF'
+# Dokploy rewrites traefik.yml on upgrade; re-run pyinfra after upgrades.
+files.template(
+    name="Traefik static config",
+    src=str(TEMPLATES / "traefik.yml.j2"),
+    dest="/etc/dokploy/traefik/traefik.yml",
+    acme_email=ACME_EMAIL,
+)
 
-accessLog:
-  filePath: /etc/dokploy/traefik/dynamic/access.log
-  format: json
-  bufferingSize: 0
-EOF
-        docker restart dokploy-traefik >/dev/null 2>&1 || true
+# Mirrors dokploy-traefik's docker-run flags with CLOUDFLARE_DNS_API_TOKEN added.
+# Re-capture via `docker inspect dokploy-traefik` if Dokploy changes image or flags.
+cf_token = secrets["cloudflare_api_token"]
+server.shell(
+    name="Ensure Traefik has Cloudflare DNS API token",
+    commands=[f"""
+        if docker inspect dokploy-traefik --format '{{{{range .Config.Env}}}}{{{{println .}}}}{{{{end}}}}' 2>/dev/null | grep -q '^CLOUDFLARE_DNS_API_TOKEN='; then
+            exit 0
+        fi
+        docker rm -f dokploy-traefik >/dev/null 2>&1 || true
+        docker run -d \\
+            --name dokploy-traefik \\
+            --restart=always \\
+            --network=dokploy-network \\
+            -p 80:80 -p 443:443 -p 443:443/udp \\
+            -v /etc/dokploy/traefik/traefik.yml:/etc/traefik/traefik.yml \\
+            -v /etc/dokploy/traefik/dynamic:/etc/dokploy/traefik/dynamic \\
+            -v /var/run/docker.sock:/var/run/docker.sock:ro \\
+            -e CLOUDFLARE_DNS_API_TOKEN={cf_token} \\
+            {TRAEFIK_IMAGE}
     """.strip()],
 )
 
