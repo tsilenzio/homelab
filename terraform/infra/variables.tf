@@ -32,7 +32,7 @@ variable "debian_template" {
 # Public network
 variable "public" {
   type = object({
-    caddy   = string
+    dokploy = string
     amp     = string
     forgejo = string
     gateway = string

@@ -119,23 +119,6 @@ locals {
 
     # Services
 
-    caddy = {
-      ctid    = 120
-      cores   = 1
-      memory  = 256
-      disk_gb = 2
-
-      tags = ["services"]
-      networks = [
-        { bridge = local.bridges.internal },
-        { bridge = local.bridges.public, ip = var.public.caddy },
-      ]
-      mounts = {
-        "caddy/config" = { path = "/etc/caddy", readonly = true },
-        "caddy/tls"    = { path = "/var/lib/caddy" },
-      }
-    }
-
     forgejo = {
       ctid    = 121
       cores   = 2
@@ -201,7 +184,6 @@ locals {
       ]
       mounts = {
         "github-runner/home" = { path = "/home/runner" },
-        "caddy/config"       = { path = "/mnt/caddy-config" },
       }
     }
 
@@ -255,6 +237,7 @@ locals {
       tags       = ["applications"]
       networks = [
         { bridge = local.bridges.internal },
+        { bridge = local.bridges.public, ip = var.public.dokploy },
       ]
       mounts = {
         "dokploy/volumes" = { path = "/opt/storage" },

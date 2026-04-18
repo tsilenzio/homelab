@@ -103,16 +103,16 @@ resource "proxmox_virtual_environment_firewall_rules" "host" {
 # Per-container: only containers with vmbr1 (public) interfaces need rules.
 # vmbr0 interfaces have firewall disabled in the container config.
 
-resource "proxmox_virtual_environment_firewall_options" "caddy" {
+resource "proxmox_virtual_environment_firewall_options" "dokploy" {
   node_name    = var.proxmox_node
-  container_id = module.containers["caddy"].lxc.vm_id
+  container_id = module.containers["dokploy"].lxc.vm_id
   enabled      = true
   input_policy = "DROP"
 }
 
-resource "proxmox_virtual_environment_firewall_rules" "caddy" {
+resource "proxmox_virtual_environment_firewall_rules" "dokploy" {
   node_name    = var.proxmox_node
-  container_id = module.containers["caddy"].lxc.vm_id
+  container_id = module.containers["dokploy"].lxc.vm_id
 
   rule {
     security_group = proxmox_virtual_environment_cluster_firewall_security_group.web_public.name

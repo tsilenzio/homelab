@@ -5,7 +5,8 @@ from pathlib import Path
 from pyinfra.operations import apt, files, server, systemd
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from tasks.common import add_apt_repo, base_packages
+from tasks.common import add_apt_repo, base_packages, public_routing
+from tasks.config import load_shared_config
 from tasks.fail2ban import fail2ban
 from tasks.secrets import load as load_secrets
 
@@ -36,7 +37,14 @@ SERVICE_META = {
 
 ADVERTISE_ADDR = "10.0.1.131"
 
+shared = load_shared_config()
+
 base_packages()
+
+public_routing(
+    public_ip=shared["public"]["dokploy"],
+    gateway=shared["public"]["gateway"],
+)
 
 # Dokploy hardcodes /etc/dokploy and stores its Postgres/Redis as docker
 # named volumes, so to keep the LXC disposable both have to land on the
@@ -131,7 +139,7 @@ server.shell(
     """.strip()],
 )
 
-# Dokploy rewrites traefik.yml on upgrade; re-run pyinfra after upgrades.
+# Dokploy rewrites traefik.yml on upgrade, so re-run pyinfra after upgrades.
 files.template(
     name="Traefik static config",
     src=str(TEMPLATES / "traefik.yml.j2"),
