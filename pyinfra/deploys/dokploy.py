@@ -23,6 +23,7 @@ INTERNAL_SERVICES = {
     "victoriametrics": "10.0.1.112:8428",
     "ntfy":            "10.0.1.122:80",
     "woodpecker":      "10.0.1.123:8000",
+    "dokploy":         "dokploy:3000",
 }
 
 secrets = load_secrets()
