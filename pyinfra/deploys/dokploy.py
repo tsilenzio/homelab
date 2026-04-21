@@ -159,9 +159,10 @@ files.template(
 # Re-capture via `docker inspect dokploy-traefik` if Dokploy changes image or flags.
 cf_token = secrets["cloudflare_api_token"]
 server.shell(
-    name="Ensure Traefik has Cloudflare DNS API token",
+    name="Ensure Traefik has current Cloudflare DNS API token",
     commands=[f"""
-        if docker inspect dokploy-traefik --format '{{{{range .Config.Env}}}}{{{{println .}}}}{{{{end}}}}' 2>/dev/null | grep -q '^CLOUDFLARE_DNS_API_TOKEN='; then
+        current=$(docker inspect dokploy-traefik --format '{{{{range .Config.Env}}}}{{{{println .}}}}{{{{end}}}}' 2>/dev/null | awk -F= '/^CLOUDFLARE_DNS_API_TOKEN=/{{print $2; exit}}')
+        if [ "$current" = "{cf_token}" ]; then
             exit 0
         fi
         docker rm -f dokploy-traefik >/dev/null 2>&1 || true
